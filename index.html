@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Claxy Quiz Arena | MiniPay</title>
+  <style>
+    :root {
+      --bg: #0b1020; --card: #141c33; --accent: #00e676; --gold: #ffd54f;
+      --danger: #ff5252; --text: #f5f7ff; --muted: #9aa5c4; --border: rgba(255,255,255,0.08);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg); color: var(--text); display: flex; justify-content: center;
+      min-height: 100vh; padding: 16px;
+    }
+    .app { width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 14px; }
+    .header { display: flex; justify-content: space-between; align-items: center; }
+    .brand { font-weight: 800; font-size: 18px; }
+    .brand span { color: var(--accent); }
+    .wallet-pill {
+      font-size: 11px; font-weight: 600; padding: 6px 10px; border-radius: 999px;
+      background: var(--card); border: 1px solid var(--border); color: var(--muted);
+    }
+    .wallet-pill.connected { color: var(--accent); border-color: rgba(0,230,118,0.4); }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 18px; }
+    .pool-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; margin-bottom: 14px; }
+    .stat-box { background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 12px; padding: 10px 6px; }
+    .stat-label { font-size: 10px; color: var(--muted); text-transform: uppercase; }
+    .stat-val { font-size: 17px; font-weight: 800; margin-top: 3px; }
+    .stat-val.green { color: var(--accent); }
+    .stat-val.gold { color: var(--gold); }
+    .btn { width: 100%; border: none; border-radius: 14px; padding: 15px; font-size: 16px; font-weight: 800; cursor: pointer; }
+    .btn-primary { background: var(--accent); color: #05130b; }
+    .btn-secondary { background: rgba(255,255,255,0.07); color: var(--text); margin-top: 8px; font-size: 14px; padding: 12px; }
+    .bar-wrap { height: 8px; background: rgba(255,255,255,0.08); border-radius: 999px; overflow: hidden; margin: 12px 0; }
+    .bar { height: 100%; width: 100%; background: var(--gold); transition: width 0.1s linear; }
+    .q-cat { font-size: 11px; font-weight: 700; color: var(--gold); text-transform: uppercase; letter-spacing: 0.6px; }
+    .q-text { font-size: 18px; font-weight: 800; line-height: 1.35; margin: 6px 0 14px; }
+    .opts { display: grid; gap: 10px; }
+    .opt {
+      text-align: left; padding: 14px; border-radius: 12px; border: 1px solid var(--border);
+      background: rgba(255,255,255,0.04); color: var(--text); font-size: 15px; font-weight: 700; cursor: pointer;
+    }
+    .opt.correct { background: rgba(0,230,118,0.2); border-color: var(--accent); }
+    .opt.wrong { background: rgba(255,82,82,0.2); border-color: var(--danger); }
+    .lb-title { font-size: 12px; font-weight: 700; color: var(--muted); margin: 0 0 10px; text-transform: uppercase; }
+    .lb-row { display: flex; justify-content: space-between; padding: 9px 10px; border-radius: 10px; font-size: 13px; margin-bottom: 5px; background: rgba(255,255,255,0.03); }
+    .lb-row.me { background: rgba(0,230,118,0.14); border: 1px solid rgba(0,230,118,0.45); font-weight: 700; }
+    .hidden { display: none; }
+    .note { font-size: 11px; color: var(--muted); text-align: center; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <div class="brand">CLAXY<span>QUIZ</span></div>
+      <div id="walletPill" class="wallet-pill">Checking…</div>
+    </div>
+
+    <div id="lobbyView" class="card">
+      <div class="pool-grid">
+        <div class="stat-box"><div class="stat-label">Entry</div><div class="stat-val">$0.10</div></div>
+        <div class="stat-box"><div class="stat-label">Pool (85%)</div><div class="stat-val green">$4.25</div></div>
+        <div class="stat-box"><div class="stat-label">Fee (15%)</div><div class="stat-val gold">$0.75</div></div>
+      </div>
+      <p style="font-size:13px;color:var(--muted);margin:0 0 14px;">5 daily questions (8s each). Faster correct answers score higher.</p>
+      <button class="btn btn-primary" onclick="startQuiz()">Enter Daily Room ($0.10 Demo)</button>
+      <div class="note" id="dailyStatus">Loading today's questions…</div>
+    </div>
+
+    <div id="gameView" class="card hidden">
+      <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);">
+        <span id="qMeta">Q1 / 5</span>
+        <span id="scoreMeta" style="color:var(--accent);font-weight:800;">0 pts</span>
+      </div>
+      <div class="bar-wrap"><div id="timeBar" class="bar"></div></div>
+      <div id="qCat" class="q-cat"></div>
+      <div id="qText" class="q-text"></div>
+      <div id="optsBox" class="opts"></div>
+    </div>
+
+    <div id="resultView" class="card hidden" style="text-align:center;">
+      <div style="font-size:12px;color:var(--muted);">FINAL SCORE</div>
+      <div id="finalScore" style="font-size:38px;font-weight:900;color:var(--accent);margin:6px 0 12px;">0 pts</div>
+      <button class="btn btn-primary" onclick="startQuiz()">Play Again</button>
+      <button class="btn btn-secondary" onclick="showLobby()">Lobby</button>
+    </div>
+
+    <div class="card">
+      <div class="lb-title" id="lbTitle">Daily Room — Top 5 Payouts</div>
+      <div id="lbBox"></div>
+    </div>
+  </div>
+
+  <script>
+    (async function initWallet() {
+      const pill = document.getElementById("walletPill");
+      if (window.ethereum && window.ethereum.isMiniPay) {
+        try {
+          const accts = await window.ethereum.request({ method: "eth_requestAccounts" });
+          pill.textContent = "MiniPay: " + accts[0].slice(0,6) + "…" + accts[0].slice(-4);
+          pill.classList.add("connected");
+        } catch { pill.textContent = "MiniPay"; pill.classList.add("connected"); }
+      } else { pill.textContent = "Demo Mode"; }
+    })();
+
+    let BANK = [
+      { q: "Which network powers MiniPay native stablecoins?", a: ["Celo", "Solana", "Cardano", "Litecoin"], c: 0, category: "Crypto" },
+      { q: "What is the chemical symbol for gold?", a: ["Ag", "Au", "Fe", "Go"], c: 1, category: "Science" },
+      { q: "How many bits are in one byte?", a: ["4", "8", "16", "32"], c: 1, category: "Tech" },
+      { q: "Which planet is closest to the Sun?", a: ["Venus", "Mars", "Mercury", "Jupiter"], c: 2, category: "Science" },
+      { q: "Which ocean borders East Africa?", a: ["Atlantic", "Arctic", "Indian", "Southern"], c: 2, category: "Geography" }
+    ];
+
+    async function loadDailyQuestions() {
+      const status = document.getElementById("dailyStatus");
+      try {
+        const res = await fetch("./questions.json?t=" + Date.now(), { cache: "no-store" });
+        if (!res.ok) throw new Error();
+        const data = await res.json();
+        if (Array.isArray(data.questions) && data.questions.length >= 5) {
+          BANK = data.questions;
+          document.getElementById("lbTitle").textContent = `${data.room || "Daily Room"} — Top 5 Payouts`;
+          status.textContent = `Fresh pack loaded (${data.date || "today"}) — demo mode.`;
+          return;
+        }
+      } catch {}
+      status.textContent = "Using built-in backup questions (demo mode).";
+    }
+    loadDailyQuestions();
+
+    const BASE_LB = [
+      { name: "0x8a3…f12", pts: 4450, prize: "$1.50" },
+      { name: "0x41c…90b", pts: 3920, prize: "$1.00" },
+      { name: "0x9d2…e44", pts: 3510, prize: "$0.75" },
+      { name: "0x17e…c01", pts: 3100, prize: "$0.55" },
+      { name: "0xb55…2aa", pts: 2780, prize: "$0.45" }
+    ];
+
+    let deck = [], idx = 0, score = 0, qStart = 0, ticker = null, locked = false;
+    const Q_TIME = 8000;
+
+    function renderLB(myPts = null) {
+      let rows = [...BASE_LB];
+      if (myPts !== null) {
+        rows.push({ name: "YOU", pts: myPts, prize: "—", me: true });
+        rows.sort((a,b) => b.pts - a.pts);
+        const prizes = ["$1.50","$1.00","$0.75","$0.55","$0.45"];
+        rows = rows.slice(0,5).map((r,i) => ({ ...r, prize: prizes[i] }));
+      }
+      document.getElementById("lbBox").innerHTML = rows.map((r,i) =>
+        `<div class="lb-row ${r.me ? "me" : ""}"><span>#${i+1} ${r.name}</span><span>${r.pts} pts · <strong style="color:var(--accent)">${r.prize}</strong></span></div>`
+      ).join("");
+    }
+    renderLB();
+
+    function showLobby() {
+      clearInterval(ticker);
+      lobbyView.classList.remove("hidden"); gameView.classList.add("hidden"); resultView.classList.add("hidden");
+    }
+
+    function startQuiz() {
+      deck = [...BANK].slice(0, 5);
+      idx = 0; score = 0;
+      lobbyView.classList.add("hidden"); resultView.classList.add("hidden"); gameView.classList.remove("hidden");
+      loadQ();
+    }
+
+    function loadQ() {
+      locked = false;
+      const item = deck[idx];
+      qMeta.textContent = `Q${idx+1} / 5`;
+      scoreMeta.textContent = `${score} pts`;
+      qCat.textContent = item.category || "Trivia";
+      qText.textContent = item.q;
+      optsBox.innerHTML = "";
+      item.a.forEach((txt, i) => {
+        const b = document.createElement("button");
+        b.className = "opt";
+        b.textContent = txt;
+        b.onclick = () => pick(i, b);
+        optsBox.appendChild(b);
+      });
+      qStart = performance.now();
+      timeBar.style.width = "100%";
+      clearInterval(ticker);
+      ticker = setInterval(() => {
+        const left = Math.max(0, 1 - (performance.now() - qStart) / Q_TIME);
+        timeBar.style.width = (left * 100) + "%";
+        if (left <= 0) pick(-1, null);
+      }, 60);
+    }
+
+    function pick(choice, btn) {
+      if (locked) return;
+      locked = true;
+      clearInterval(ticker);
+      const item = deck[idx];
+      const buttons = [...optsBox.children];
+      buttons[item.c].classList.add("correct");
+      if (choice === item.c) {
+        const left = Math.max(0, 1 - (performance.now() - qStart) / Q_TIME);
+        score += 500 + Math.round(left * 500);
+      } else if (btn) {
+        btn.classList.add("wrong");
+      }
+      scoreMeta.textContent = `${score} pts`;
+      setTimeout(() => {
+        idx++;
+        if (idx < deck.length) loadQ();
+        else {
+          gameView.classList.add("hidden");
+          resultView.classList.remove("hidden");
+          finalScore.textContent = `${score} pts`;
+          renderLB(score);
+        }
+      }, 950);
+    }
+  </script>
+</body>
+</html>
