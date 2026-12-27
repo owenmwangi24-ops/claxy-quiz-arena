@@ -51,6 +51,7 @@
     .hidden { display: none; }
     .note { font-size: 11px; color: var(--muted); text-align: center; margin-top: 10px; }
   </style>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
   <div class="app">
@@ -100,6 +101,12 @@
     const SUPABASE_KEY = "sb_publishable_RpUQlEAN5d4YLgUnMbKkow_VWBQJf-k";
     const ENTRY_USD = 0.10;
 
+    const sb = window.supabase
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+          auth: { persistSession: false, autoRefreshToken: false }
+        })
+      : null;
+
     let playerWallet = localStorage.getItem("claxy_demo_wallet");
     if (!playerWallet) {
       playerWallet = "demo_" + Math.random().toString(36).slice(2, 8);
@@ -143,13 +150,14 @@
     }
 
     async function fetchRuns() {
+      if (!sb) return getLocalRuns();
       try {
-        const url = `${SUPABASE_URL}/rest/v1/quiz_runs?room_date=eq.${encodeURIComponent(ROOM_DATE)}&select=wallet,attempt_no,score`;
-        const res = await fetch(url, {
-          headers: { apikey: SUPABASE_KEY }
-        });
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        return await res.json();
+        const { data, error } = await sb
+          .from("quiz_runs")
+          .select("wallet,attempt_no,score")
+          .eq("room_date", ROOM_DATE);
+        if (error) throw error;
+        return data || [];
       } catch {
         return getLocalRuns();
       }
@@ -161,17 +169,10 @@
       const row = { room_date: ROOM_DATE, wallet: playerWallet, attempt_no: attemptNo, score, tx_hash: null };
       saveLocalRun(row);
 
+      if (!sb) return { attemptNo, synced: false, status: "sdk_missing" };
       try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/quiz_runs`, {
-          method: "POST",
-          headers: {
-            apikey: SUPABASE_KEY,
-            "Content-Type": "application/json",
-            Prefer: "return=minimal"
-          },
-          body: JSON.stringify(row)
-        });
-        if (!res.ok) return { attemptNo, synced: false, status: res.status };
+        const { error } = await sb.from("quiz_runs").insert(row);
+        if (error) return { attemptNo, synced: false, status: error.code || error.message || "error" };
         return { attemptNo, synced: true };
       } catch {
         return { attemptNo, synced: false, status: "network" };
