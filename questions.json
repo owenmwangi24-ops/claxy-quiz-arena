@@ -1,0 +1,36 @@
+{
+  "date": "2026-12-27",
+  "room": "Daily Room #101",
+  "questions": [
+    {
+      "q": "Which network powers MiniPay native stablecoins?",
+      "a": ["Celo", "Solana", "Cardano", "Litecoin"],
+      "c": 0,
+      "category": "Crypto"
+    },
+    {
+      "q": "Which East African lake is the largest by surface area?",
+      "a": ["Lake Victoria", "Lake Turkana", "Lake Tanganyika", "Lake Malawi"],
+      "c": 0,
+      "category": "Geography"
+    },
+    {
+      "q": "What is the chemical symbol for gold?",
+      "a": ["Ag", "Au", "Fe", "Go"],
+      "c": 1,
+      "category": "Science"
+    },
+    {
+      "q": "How many bits are in one byte?",
+      "a": ["4", "8", "16", "32"],
+      "c": 1,
+      "category": "Tech"
+    },
+    {
+      "q": "Which planet is closest to the Sun?",
+      "a": ["Venus", "Mars", "Mercury", "Jupiter"],
+      "c": 2,
+      "category": "Science"
+    }
+  ]
+}
