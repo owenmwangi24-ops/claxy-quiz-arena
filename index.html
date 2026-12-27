@@ -62,10 +62,10 @@
     <div id="lobbyView" class="card">
       <div class="pool-grid">
         <div class="stat-box"><div class="stat-label">Entry</div><div class="stat-val">$0.10</div></div>
-        <div class="stat-box"><div class="stat-label">Pool (85%)</div><div class="stat-val green">$4.25</div></div>
-        <div class="stat-box"><div class="stat-label">Fee (15%)</div><div class="stat-val gold">$0.75</div></div>
+        <div class="stat-box"><div class="stat-label">Pool (85%)</div><div id="poolVal" class="stat-val green">$0.00</div></div>
+        <div class="stat-box"><div class="stat-label">Fee (15%)</div><div id="feeVal" class="stat-val gold">$0.00</div></div>
       </div>
-      <p style="font-size:13px;color:var(--muted);margin:0 0 14px;">5 daily questions (8s each). Faster correct answers score higher.</p>
+      <p style="font-size:13px;color:var(--muted);margin:0 0 14px;">5 daily questions (8s each). Re-entries allowed—best score ranks.</p>
       <button class="btn btn-primary" onclick="startQuiz()">Enter Daily Room ($0.10 Demo)</button>
       <div class="note" id="dailyStatus">Loading today's questions…</div>
     </div>
@@ -83,29 +83,47 @@
 
     <div id="resultView" class="card hidden" style="text-align:center;">
       <div style="font-size:12px;color:var(--muted);">FINAL SCORE</div>
-      <div id="finalScore" style="font-size:38px;font-weight:900;color:var(--accent);margin:6px 0 12px;">0 pts</div>
-      <button class="btn btn-primary" onclick="startQuiz()">Play Again</button>
+      <div id="finalScore" style="font-size:38px;font-weight:900;color:var(--accent);margin:6px 0 6px;">0 pts</div>
+      <div id="attemptLabel" style="font-size:12px;color:var(--muted);margin-bottom:12px;">Attempt #1</div>
+      <button class="btn btn-primary" onclick="startQuiz()">Re-enter Room ($0.10 Demo)</button>
       <button class="btn btn-secondary" onclick="showLobby()">Lobby</button>
     </div>
 
     <div class="card">
-      <div class="lb-title" id="lbTitle">Daily Room — Top 5 Payouts</div>
+      <div class="lb-title" id="lbTitle">Daily Room — Top 5 Leaderboard</div>
       <div id="lbBox"></div>
     </div>
   </div>
 
   <script>
+    const SUPABASE_URL = "https://agalffntfwnnblvshtop.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_RpUQlEAN5d4YLgUnMbKkow_VWBQJf-k";
+    const ENTRY_USD = 0.10;
+
+    let playerWallet = localStorage.getItem("claxy_demo_wallet");
+    if (!playerWallet) {
+      playerWallet = "demo_" + Math.random().toString(36).slice(2, 8);
+      localStorage.setItem("claxy_demo_wallet", playerWallet);
+    }
+
     (async function initWallet() {
       const pill = document.getElementById("walletPill");
       if (window.ethereum && window.ethereum.isMiniPay) {
         try {
           const accts = await window.ethereum.request({ method: "eth_requestAccounts" });
-          pill.textContent = "MiniPay: " + accts[0].slice(0,6) + "…" + accts[0].slice(-4);
+          playerWallet = accts[0].toLowerCase();
+          pill.textContent = "MiniPay: " + playerWallet.slice(0,6) + "…" + playerWallet.slice(-4);
           pill.classList.add("connected");
-        } catch { pill.textContent = "MiniPay"; pill.classList.add("connected"); }
-      } else { pill.textContent = "Demo Mode"; }
+        } catch {
+          pill.textContent = "MiniPay";
+          pill.classList.add("connected");
+        }
+      } else {
+        pill.textContent = "Demo: " + playerWallet.slice(0, 9);
+      }
     })();
 
+    let ROOM_DATE = "2026-12-27";
     let BANK = [
       { q: "Which network powers MiniPay native stablecoins?", a: ["Celo", "Solana", "Cardano", "Litecoin"], c: 0, category: "Crypto" },
       { q: "What is the chemical symbol for gold?", a: ["Ag", "Au", "Fe", "Go"], c: 1, category: "Science" },
@@ -113,6 +131,80 @@
       { q: "Which planet is closest to the Sun?", a: ["Venus", "Mars", "Mercury", "Jupiter"], c: 2, category: "Science" },
       { q: "Which ocean borders East Africa?", a: ["Atlantic", "Arctic", "Indian", "Southern"], c: 2, category: "Geography" }
     ];
+
+    function localKey() { return `claxy_runs_${ROOM_DATE}`; }
+    function getLocalRuns() {
+      try { return JSON.parse(localStorage.getItem(localKey()) || "[]"); } catch { return []; }
+    }
+    function saveLocalRun(row) {
+      const runs = getLocalRuns();
+      runs.push(row);
+      localStorage.setItem(localKey(), JSON.stringify(runs));
+    }
+
+    async function fetchRuns() {
+      try {
+        const url = `${SUPABASE_URL}/rest/v1/quiz_runs?room_date=eq.${encodeURIComponent(ROOM_DATE)}&select=wallet,attempt_no,score`;
+        const res = await fetch(url, {
+          headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
+        });
+        if (!res.ok) throw new Error();
+        const rows = await res.json();
+        return rows.length ? rows : getLocalRuns();
+      } catch {
+        return getLocalRuns();
+      }
+    }
+
+    async function submitRun(score) {
+      const myRuns = getLocalRuns().filter(r => r.wallet === playerWallet);
+      const attemptNo = myRuns.length + 1;
+      const row = { room_date: ROOM_DATE, wallet: playerWallet, attempt_no: attemptNo, score, tx_hash: null };
+      saveLocalRun(row);
+
+      try {
+        await fetch(`${SUPABASE_URL}/rest/v1/quiz_runs`, {
+          method: "POST",
+          headers: {
+            apikey: SUPABASE_KEY,
+            Authorization: `Bearer ${SUPABASE_KEY}`,
+            "Content-Type": "application/json",
+            Prefer: "return=minimal"
+          },
+          body: JSON.stringify(row)
+        });
+      } catch {}
+      return attemptNo;
+    }
+
+    async function refreshPoolAndLB() {
+      const runs = await fetchRuns();
+      const totalEntries = runs.length;
+      const gross = totalEntries * ENTRY_USD;
+      const pool = gross * 0.85;
+      const fee = gross * 0.15;
+      document.getElementById("poolVal").textContent = `$${pool.toFixed(2)}`;
+      document.getElementById("feeVal").textContent = `$${fee.toFixed(2)}`;
+
+      const bestByWallet = new Map();
+      for (const r of runs) {
+        const prev = bestByWallet.get(r.wallet) ?? 0;
+        if (r.score > prev) bestByWallet.set(r.wallet, r.score);
+      }
+      const ranked = [...bestByWallet.entries()]
+        .map(([wallet, pts]) => ({ wallet, pts, me: wallet === playerWallet }))
+        .sort((a, b) => b.pts - a.pts)
+        .slice(0, 5);
+
+      const shares = [0.40, 0.25, 0.15, 0.12, 0.08];
+      document.getElementById("lbBox").innerHTML = ranked.length
+        ? ranked.map((r, i) => {
+            const label = r.wallet.startsWith("0x") ? `${r.wallet.slice(0,6)}…${r.wallet.slice(-4)}` : r.wallet;
+            const est = (pool * shares[i]).toFixed(2);
+            return `<div class="lb-row ${r.me ? "me" : ""}"><span>#${i+1} ${r.me ? "YOU (" + label + ")" : label}</span><span>${r.pts} pts · <strong style="color:var(--accent)">$${est}</strong></span></div>`;
+          }).join("")
+        : `<div class="note">No entries yet today. Be the first to enter!</div>`;
+    }
 
     async function loadDailyQuestions() {
       const status = document.getElementById("dailyStatus");
@@ -122,43 +214,24 @@
         const data = await res.json();
         if (Array.isArray(data.questions) && data.questions.length >= 5) {
           BANK = data.questions;
-          document.getElementById("lbTitle").textContent = `${data.room || "Daily Room"} — Top 5 Payouts`;
-          status.textContent = `Fresh pack loaded (${data.date || "today"}) — demo mode.`;
-          return;
+          if (data.date) ROOM_DATE = data.date;
+          document.getElementById("lbTitle").textContent = `${data.room || "Daily Room"} — Top 5`;
+          status.textContent = `Live leaderboard enabled (${ROOM_DATE}).`;
         }
-      } catch {}
-      status.textContent = "Using built-in backup questions (demo mode).";
+      } catch {
+        status.textContent = "Using backup questions.";
+      }
+      await refreshPoolAndLB();
     }
     loadDailyQuestions();
-
-    const BASE_LB = [
-      { name: "0x8a3…f12", pts: 4450, prize: "$1.50" },
-      { name: "0x41c…90b", pts: 3920, prize: "$1.00" },
-      { name: "0x9d2…e44", pts: 3510, prize: "$0.75" },
-      { name: "0x17e…c01", pts: 3100, prize: "$0.55" },
-      { name: "0xb55…2aa", pts: 2780, prize: "$0.45" }
-    ];
 
     let deck = [], idx = 0, score = 0, qStart = 0, ticker = null, locked = false;
     const Q_TIME = 8000;
 
-    function renderLB(myPts = null) {
-      let rows = [...BASE_LB];
-      if (myPts !== null) {
-        rows.push({ name: "YOU", pts: myPts, prize: "—", me: true });
-        rows.sort((a,b) => b.pts - a.pts);
-        const prizes = ["$1.50","$1.00","$0.75","$0.55","$0.45"];
-        rows = rows.slice(0,5).map((r,i) => ({ ...r, prize: prizes[i] }));
-      }
-      document.getElementById("lbBox").innerHTML = rows.map((r,i) =>
-        `<div class="lb-row ${r.me ? "me" : ""}"><span>#${i+1} ${r.name}</span><span>${r.pts} pts · <strong style="color:var(--accent)">${r.prize}</strong></span></div>`
-      ).join("");
-    }
-    renderLB();
-
     function showLobby() {
       clearInterval(ticker);
       lobbyView.classList.remove("hidden"); gameView.classList.add("hidden"); resultView.classList.add("hidden");
+      refreshPoolAndLB();
     }
 
     function startQuiz() {
@@ -207,14 +280,16 @@
         btn.classList.add("wrong");
       }
       scoreMeta.textContent = `${score} pts`;
-      setTimeout(() => {
+      setTimeout(async () => {
         idx++;
         if (idx < deck.length) loadQ();
         else {
           gameView.classList.add("hidden");
           resultView.classList.remove("hidden");
           finalScore.textContent = `${score} pts`;
-          renderLB(score);
+          const attemptNo = await submitRun(score);
+          attemptLabel.textContent = `Saved — Attempt #${attemptNo} (best score ranks)`;
+          await refreshPoolAndLB();
         }
       }, 950);
     }
