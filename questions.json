@@ -1,36 +1,61 @@
 {
   "date": "2026-12-27",
-  "room": "Daily Room #101",
+  "room": "Daily Room \u2014 2026-12-27",
   "questions": [
     {
-      "q": "Which network powers MiniPay native stablecoins?",
-      "a": ["Celo", "Solana", "Cardano", "Litecoin"],
-      "c": 0,
-      "category": "Crypto"
+      "q": "What is the chemical symbol for Gold?",
+      "a": [
+        "Ag",
+        "Au",
+        "Fe",
+        "Cu"
+      ],
+      "c": 1,
+      "category": "Science"
     },
     {
-      "q": "Which East African lake is the largest by surface area?",
-      "a": ["Lake Victoria", "Lake Turkana", "Lake Tanganyika", "Lake Malawi"],
-      "c": 0,
+      "q": "Which country has the largest land area in the world?",
+      "a": [
+        "China",
+        "Canada",
+        "Russia",
+        "USA"
+      ],
+      "c": 2,
       "category": "Geography"
     },
     {
-      "q": "What is the chemical symbol for gold?",
-      "a": ["Ag", "Au", "Fe", "Go"],
-      "c": 1,
-      "category": "Science"
+      "q": "Which nation won the FIFA World Cup in 2022?",
+      "a": [
+        "Brazil",
+        "France",
+        "Argentina",
+        "Germany"
+      ],
+      "c": 2,
+      "category": "Football"
     },
     {
-      "q": "How many bits are in one byte?",
-      "a": ["4", "8", "16", "32"],
-      "c": 1,
+      "q": "What does the acronym 'URL' stand for in web technology?",
+      "a": [
+        "Uniform Resource Locator",
+        "Universal Radio Link",
+        "Unified Retrieval Logic",
+        "Utility Router Line"
+      ],
+      "c": 0,
       "category": "Tech"
     },
     {
-      "q": "Which planet is closest to the Sun?",
-      "a": ["Venus", "Mars", "Mercury", "Jupiter"],
-      "c": 2,
-      "category": "Science"
+      "q": "How many bones are in the adult human body?",
+      "a": [
+        "196",
+        "206",
+        "216",
+        "226"
+      ],
+      "c": 1,
+      "category": "General Knowledge"
     }
   ]
 }
