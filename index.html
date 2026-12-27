@@ -146,11 +146,10 @@
       try {
         const url = `${SUPABASE_URL}/rest/v1/quiz_runs?room_date=eq.${encodeURIComponent(ROOM_DATE)}&select=wallet,attempt_no,score`;
         const res = await fetch(url, {
-          headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}` }
+          headers: { apikey: SUPABASE_KEY }
         });
-        if (!res.ok) throw new Error();
-        const rows = await res.json();
-        return rows.length ? rows : getLocalRuns();
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return await res.json();
       } catch {
         return getLocalRuns();
       }
@@ -163,18 +162,20 @@
       saveLocalRun(row);
 
       try {
-        await fetch(`${SUPABASE_URL}/rest/v1/quiz_runs`, {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/quiz_runs`, {
           method: "POST",
           headers: {
             apikey: SUPABASE_KEY,
-            Authorization: `Bearer ${SUPABASE_KEY}`,
             "Content-Type": "application/json",
             Prefer: "return=minimal"
           },
           body: JSON.stringify(row)
         });
-      } catch {}
-      return attemptNo;
+        if (!res.ok) return { attemptNo, synced: false, status: res.status };
+        return { attemptNo, synced: true };
+      } catch {
+        return { attemptNo, synced: false, status: "network" };
+      }
     }
 
     async function refreshPoolAndLB() {
@@ -287,8 +288,10 @@
           gameView.classList.add("hidden");
           resultView.classList.remove("hidden");
           finalScore.textContent = `${score} pts`;
-          const attemptNo = await submitRun(score);
-          attemptLabel.textContent = `Saved — Attempt #${attemptNo} (best score ranks)`;
+          const out = await submitRun(score);
+          attemptLabel.textContent = out.synced
+            ? `Saved to Supabase — Attempt #${out.attemptNo} (best score ranks)`
+            : `Local only (${out.status}) — Attempt #${out.attemptNo}`;
           await refreshPoolAndLB();
         }
       }, 950);
