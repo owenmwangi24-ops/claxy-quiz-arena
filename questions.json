@@ -1,61 +1,61 @@
 {
-  "date": "2026-12-27",
-  "room": "Daily Room \u2014 2026-12-27",
+  "date": "2026-12-28",
+  "room": "Daily Room \u2014 2026-12-28",
   "questions": [
     {
-      "q": "What is the chemical symbol for Gold?",
+      "q": "Which artist painted the ceiling of the Sistine Chapel?",
       "a": [
-        "Ag",
-        "Au",
-        "Fe",
-        "Cu"
+        "Leonardo da Vinci",
+        "Michelangelo",
+        "Raphael",
+        "Donatello"
       ],
       "c": 1,
+      "category": "General Knowledge"
+    },
+    {
+      "q": "What is the primary gas found in the atmosphere of Mars?",
+      "a": [
+        "Oxygen",
+        "Nitrogen",
+        "Carbon Dioxide",
+        "Hydrogen"
+      ],
+      "c": 2,
       "category": "Science"
     },
     {
-      "q": "Which country has the largest land area in the world?",
+      "q": "Which African country is known as the Rainbow Nation?",
       "a": [
-        "China",
-        "Canada",
-        "Russia",
-        "USA"
+        "Kenya",
+        "Nigeria",
+        "South Africa",
+        "Ghana"
       ],
       "c": 2,
       "category": "Geography"
     },
     {
-      "q": "Which nation won the FIFA World Cup in 2022?",
+      "q": "Which club has won the most UEFA Champions League titles?",
       "a": [
-        "Brazil",
-        "France",
-        "Argentina",
-        "Germany"
+        "AC Milan",
+        "Barcelona",
+        "Bayern Munich",
+        "Real Madrid"
       ],
-      "c": 2,
+      "c": 3,
       "category": "Football"
     },
     {
-      "q": "What does the acronym 'URL' stand for in web technology?",
+      "q": "What does the 'S' stand for in the programming language SQL?",
       "a": [
-        "Uniform Resource Locator",
-        "Universal Radio Link",
-        "Unified Retrieval Logic",
-        "Utility Router Line"
+        "Structured",
+        "Simple",
+        "System",
+        "Sequential"
       ],
       "c": 0,
       "category": "Tech"
-    },
-    {
-      "q": "How many bones are in the adult human body?",
-      "a": [
-        "196",
-        "206",
-        "216",
-        "226"
-      ],
-      "c": 1,
-      "category": "General Knowledge"
     }
   ]
 }
