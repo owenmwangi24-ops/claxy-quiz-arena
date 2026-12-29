@@ -4,526 +4,386 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Claxy Quiz Arena</title>
-
-  <!-- Supabase JS v2 -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-  <!-- Telegram Mini App SDK -->
-  <script src="https://telegram.org/js/telegram-web-app.js"></script>
-
-  <!-- TON Connect UI -->
-  <script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
-
   <style>
     :root {
-      --bg: #0b1020;
-      --card: #121933;
-      --card-2: #182246;
-      --border: #243055;
-      --text: #f3f6ff;
-      --muted: #9bb0d3;
-      --accent: #00e676;
-      --accent-dark: #07120c;
-      --danger: #ff5252;
-      --warn: #ffd740;
-      --cyan: #40c4ff;
+      --bg: #0b1020; --card: #141c33; --accent: #00e676; --gold: #ffd54f;
+      --cyan: #40c4ff; --danger: #ff5252; --text: #f5f7ff; --muted: #9aa5c4;
+      --border: rgba(255,255,255,0.08);
     }
-
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
-      margin: 0;
-      padding: 16px;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
+      margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg); color: var(--text); display: flex; justify-content: center;
+      min-height: 100vh; padding: 14px;
     }
-
-    .container { max-width: 580px; margin: 0 auto; }
-
-    header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 14px;
+    .app { width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 12px; }
+    .header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .brand { font-weight: 800; font-size: 18px; }
+    .brand span { color: var(--accent); }
+    .wallet-pill {
+      font-size: 11px; font-weight: 600; padding: 5px 10px; border-radius: 999px;
+      background: var(--card); border: 1px solid var(--border); color: var(--muted);
     }
-    .brand h1 { margin: 0; font-size: 20px; letter-spacing: 0.3px; }
-    .brand p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+    .wallet-pill.connected { color: var(--accent); border-color: rgba(0,230,118,0.4); }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 15px; }
 
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 12px;
-    }
-
-    .mode-tabs {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 12px;
-    }
+    .mode-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
     .mode-tab {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      border-radius: 10px;
-      padding: 9px 6px;
-      font-size: 12px;
-      font-weight: 700;
-      text-align: center;
+      background: var(--card); border: 1px solid var(--border); color: var(--muted);
+      border-radius: 12px; padding: 9px 6px; font-size: 12px; font-weight: 700; cursor: pointer;
     }
-    .mode-tab.active {
-      border-color: var(--accent);
-      color: var(--accent);
-      background: rgba(0, 230, 118, 0.12);
-    }
-    .mode-tab.endless.active {
-      border-color: var(--cyan);
-      color: var(--cyan);
-      background: rgba(64, 196, 255, 0.12);
-    }
+    .mode-tab.active { border-color: var(--accent); color: var(--accent); background: rgba(0,230,118,0.1); }
+    .mode-tab.endless.active { border-color: var(--cyan); color: var(--cyan); background: rgba(64,196,255,0.1); }
 
-    .wallet-bar {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-    .status-text { font-size: 13px; color: var(--muted); }
-    .status-pill {
-      display: inline-block;
-      margin-top: 4px;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--accent);
-    }
+    .pool-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; margin-bottom: 10px; }
+    .stat-box { background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 12px; padding: 9px 5px; }
+    .stat-label { font-size: 10px; color: var(--muted); text-transform: uppercase; }
+    .stat-val { font-size: 16px; font-weight: 800; margin-top: 2px; }
+    .stat-val.green { color: var(--accent); }
+    .stat-val.gold { color: var(--gold); }
+    .stat-val.cyan { color: var(--cyan); }
 
-    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .btn { width: 100%; border: none; border-radius: 14px; padding: 14px; font-size: 15px; font-weight: 800; cursor: pointer; }
+    .btn-primary { background: var(--accent); color: #05130b; }
+    .btn-cyan { background: var(--cyan); color: #04131c; }
+    .btn-secondary { background: rgba(255,255,255,0.07); color: var(--text); margin-top: 8px; font-size: 13px; padding: 11px; }
+    .btn-sm {
+      background: rgba(255,255,255,0.06); border: 1px solid var(--border); color: var(--text);
+      border-radius: 10px; padding: 6px 9px; font-size: 11px; font-weight: 700; cursor: pointer;
+    }
+    .btn-sm:disabled { opacity: 0.4; cursor: not-allowed; }
 
-    button {
-      font-family: inherit;
-      cursor: pointer;
-      transition: transform 0.08s ease, opacity 0.15s ease;
+    .bar-wrap { height: 8px; background: rgba(255,255,255,0.08); border-radius: 999px; overflow: hidden; margin: 10px 0; }
+    .bar { height: 100%; width: 100%; background: var(--gold); transition: width 0.08s linear; }
+    .q-cat { font-size: 11px; font-weight: 700; color: var(--gold); text-transform: uppercase; letter-spacing: 0.6px; }
+    .q-text { font-size: 17px; font-weight: 800; line-height: 1.35; margin: 6px 0 12px; }
+    .opts { display: grid; gap: 8px; }
+    .opt {
+      text-align: left; padding: 12px; border-radius: 12px; border: 1px solid var(--border);
+      background: rgba(255,255,255,0.04); color: var(--text); font-size: 14px; font-weight: 700; cursor: pointer;
     }
-    button:active { transform: scale(0.97); }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .opt.correct { background: rgba(0,230,118,0.2); border-color: var(--accent); }
+    .opt.wrong { background: rgba(255,82,82,0.2); border-color: var(--danger); }
 
-    .btn-primary {
-      background: var(--accent);
-      color: var(--accent-dark);
-      border: none;
-      border-radius: 999px;
-      padding: 9px 16px;
-      font-weight: 700;
-      font-size: 13px;
-    }
-    .btn-cyan {
-      background: var(--cyan);
-      color: #04131c;
-      border: none;
-      border-radius: 999px;
-      padding: 9px 16px;
-      font-weight: 700;
-      font-size: 13px;
-    }
-    .btn-outline {
-      background: transparent;
-      color: var(--accent);
-      border: 1px solid var(--accent);
-      border-radius: 999px;
-      padding: 8px 14px;
-      font-weight: 600;
-      font-size: 13px;
-    }
-    .btn-small {
-      background: var(--card-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 7px 10px;
-      font-size: 12px;
-      font-weight: 600;
-    }
-
-    .btn-ghost {
-      background: var(--card-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 14px;
-      width: 100%;
-      text-align: left;
-    }
-    .btn-ghost:hover { border-color: var(--accent); }
-    .btn-ghost.correct {
-      background: rgba(0, 230, 118, 0.18);
-      border-color: var(--accent);
-      color: var(--accent);
-    }
-    .btn-ghost.wrong {
-      background: rgba(255, 82, 82, 0.18);
-      border-color: var(--danger);
-      color: var(--danger);
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-top: 8px;
-    }
-    label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; }
-    input[type="number"], input[type="text"] {
-      width: 100%;
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 8px;
-      padding: 8px 10px;
-      font-size: 14px;
-    }
-
-    .prize-box {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-top: 10px;
-      text-align: center;
-    }
-    .stat {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 6px;
-    }
-    .stat small { display: block; font-size: 10px; color: var(--muted); margin-bottom: 2px; }
-    .stat strong { font-size: 14px; color: var(--accent); }
-    .stat.fee strong { color: var(--warn); }
-
-    .top5-table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 10px;
-      font-size: 12px;
-    }
-    .top5-table th, .top5-table td {
-      padding: 6px 8px;
-      border-bottom: 1px solid var(--border);
-      text-align: left;
-    }
-    .top5-table th { color: var(--muted); font-weight: 600; }
-    .top5-table td:last-child, .top5-table th:last-child {
-      text-align: right;
-      color: var(--cyan);
-      font-weight: 700;
-    }
-
-    .boost-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-      justify-content: space-between;
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px solid var(--border);
-    }
-
-    .quiz-meta {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 10px;
-    }
-    .timer { color: var(--warn); font-weight: 700; }
-    .bank-badge {
-      display: inline-block;
-      font-size: 11px;
-      padding: 2px 8px;
-      border-radius: 999px;
-      margin-bottom: 8px;
-      background: rgba(0, 230, 118, 0.14);
-      color: var(--accent);
-      font-weight: 600;
-    }
-    .bank-badge.paid { background: rgba(255, 215, 64, 0.16); color: var(--warn); }
-    .bank-badge.endless { background: rgba(64, 196, 255, 0.16); color: var(--cyan); }
-    .question-text { font-size: 16px; font-weight: 600; margin: 0 0 12px; line-height: 1.4; }
-    .options { display: flex; flex-direction: column; gap: 8px; }
-
-    .lb-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 7px 10px;
-      border-radius: 8px;
-      background: var(--card-2);
-      margin-bottom: 6px;
-      font-size: 12px;
-    }
-    .lb-row strong { color: var(--cyan); }
-
+    .lb-title { font-size: 11px; font-weight: 700; color: var(--muted); margin: 0 0 8px; text-transform: uppercase; }
+    .lb-row { display: flex; justify-content: space-between; padding: 8px 10px; border-radius: 10px; font-size: 12px; margin-bottom: 5px; background: rgba(255,255,255,0.03); }
+    .lb-row.me { background: rgba(0,230,118,0.14); border: 1px solid rgba(0,230,118,0.45); font-weight: 700; }
     .hidden { display: none !important; }
-    .footer-links { text-align: center; font-size: 12px; color: var(--muted); margin-top: 16px; }
-    .footer-links a { color: var(--muted); text-decoration: underline; margin: 0 6px; }
+    .note { font-size: 11px; color: var(--muted); text-align: center; margin-top: 8px; }
   </style>
+  <!-- Supabase SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <!-- Telegram Mini App SDK -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <!-- TON Connect UI -->
+  <script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <div class="brand">
-        <h1>Claxy Quiz Arena</h1>
-        <p id="playerGreeting">Welcome, Guest</p>
+  <div class="app">
+    <div class="header">
+      <div>
+        <div class="brand">CLAXY<span>QUIZ</span></div>
+        <div id="tgGreeting" style="font-size:11px;color:var(--muted);">Welcome</div>
       </div>
       <div id="ton-connect"></div>
-    </header>
+    </div>
+
+    <div class="card" style="padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+      <div id="walletPill" class="wallet-pill">Checking…</div>
+      <div class="btn-row">
+        <button class="btn-sm" onclick="connectCelo()">Celo / MiniPay</button>
+        <span id="hintPill" style="font-size:11px;color:var(--gold);font-weight:700;">Hints: 0</span>
+      </div>
+    </div>
 
     <!-- Mode Switcher -->
     <div class="mode-tabs">
-      <button id="tabFree" type="button" class="mode-tab active">Free Practice</button>
-      <button id="tabArena" type="button" class="mode-tab">Pro Arena (Top 5)</button>
-      <button id="tabEndless" type="button" class="mode-tab endless">Endless (5% Fee)</button>
-    </div>
-
-    <!-- Wallet Bar -->
-    <div class="card wallet-bar">
-      <div>
-        <div class="status-text">Active Mode & Hints</div>
-        <div id="walletPill" class="status-pill">Free-to-Play (6s • 10 Qs)</div>
-        <div id="hintInventory" style="font-size:12px; color:var(--muted); margin-top:3px;">
-          Hints: 0 • Connect TON or Celo/MiniPay to buy boosts
-        </div>
-      </div>
-      <div class="btn-row">
-        <button id="freePlayBtn" type="button" class="btn-primary">Play Free</button>
-        <button id="celoConnectBtn" type="button" class="btn-outline">Celo / MiniPay</button>
-      </div>
+      <button id="tabFree" class="mode-tab active" onclick="setMode('free')">Free (6s)</button>
+      <button id="tabPro" class="mode-tab" onclick="setMode('pro')">Pro Arena (6s)</button>
+      <button id="tabEndless" class="mode-tab endless" onclick="setMode('endless')">Endless (5s)</button>
     </div>
 
     <!-- Paid Hint Boost Packs ($0.10 to $1.00, wallet required) -->
-    <div class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <strong style="font-size:14px;">Hint Boost Packs (Wallet Required)</strong>
-        <span style="font-size:11px; color:var(--muted);">Fee → MiniPay Wallet</span>
+    <div class="card" style="padding:12px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <span style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;">Boost Packs (Wallet Required)</span>
+        <span style="font-size:10px;color:var(--gold);">Fee → MiniPay</span>
       </div>
-      <div class="btn-row" style="margin-top:8px;">
-        <button id="pack010" type="button" class="btn-small" onclick="buyBoostPack(0.10, 1)">$0.10 (1 Hint)</button>
-        <button id="pack025" type="button" class="btn-small" onclick="buyBoostPack(0.25, 3)">$0.25 (3 Hints)</button>
-        <button id="pack050" type="button" class="btn-small" onclick="buyBoostPack(0.50, 7)">$0.50 (7 Hints)</button>
-        <button id="pack100" type="button" class="btn-small" onclick="buyBoostPack(1.00, 15)">$1.00 (15 Hints)</button>
+      <div class="btn-row">
+        <button id="pack1" class="btn-sm" onclick="buyBoost(0.10, 1)">$0.10 · 1</button>
+        <button id="pack2" class="btn-sm" onclick="buyBoost(0.25, 3)">$0.25 · 3</button>
+        <button id="pack3" class="btn-sm" onclick="buyBoost(0.50, 7)">$0.50 · 7</button>
+        <button id="pack4" class="btn-sm" onclick="buyBoost(1.00, 15)">$1.00 · 15</button>
       </div>
-      <div id="boostMsg" style="font-size:11px; color:var(--warn); margin-top:6px;">
-        Connect a wallet to unlock paid boost packs.
-      </div>
+      <div id="boostMsg" style="font-size:10px;color:var(--muted);margin-top:6px;">Connect TON or Celo/MiniPay to buy hints.</div>
     </div>
 
-    <!-- Prize Pool Calculator (Pool minus Fee → Top 5) -->
-    <div class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <strong id="calcTitle" style="font-size:14px;">Pro Prize Calculator (Pool − Fee → Top 5)</strong>
-        <span id="calcBadge" style="font-size:11px; color:var(--accent);">Fee → MiniPay • Payout 00:00 UTC</span>
+    <!-- Lobby View -->
+    <div id="lobbyView" class="card">
+      <div class="pool-grid">
+        <div class="stat-box"><div class="stat-label">Entry</div><div id="entryVal" class="stat-val">$0.00</div></div>
+        <div class="stat-box"><div class="stat-label" id="poolLbl">Net Pool (85%)</div><div id="poolVal" class="stat-val green">$0.00</div></div>
+        <div class="stat-box"><div class="stat-label" id="feeLbl">Fee (15%)</div><div id="feeVal" class="stat-val gold">$0.00</div></div>
       </div>
-      <div class="grid-2">
-        <div>
-          <label for="entryFeeInput">Entry Fee (USD)</label>
-          <input id="entryFeeInput" type="number" min="0.05" step="0.05" value="0.50" />
-        </div>
-        <div>
-          <label for="playersInput">Players in Pot</label>
-          <input id="playersInput" type="number" min="1" step="1" value="5" />
-        </div>
-      </div>
-      <div class="prize-box">
-        <div class="stat">
-          <small>Total Pot</small>
-          <strong id="totalCollected">$2.50</strong>
-        </div>
-        <div class="stat fee">
-          <small id="feeLabel">Your Fee (→ MiniPay)</small>
-          <strong id="platformFee">$0.13</strong>
-        </div>
-        <div class="stat">
-          <small>Net Prize Pool</small>
-          <strong id="prizePool">$2.37</strong>
-        </div>
-      </div>
-
-      <!-- Top-5 Payout Breakdown (Pool minus Fee) -->
-      <div id="top5Box">
-        <table class="top5-table">
-          <thead>
-            <tr><th>Rank</th><th>Share of Net Pool</th><th>Est. Payout</th></tr>
-          </thead>
-          <tbody id="top5Rows"></tbody>
-        </table>
-      </div>
-
-      <div style="margin-top:10px;">
-        <label for="txHashInput">Entry / Fee TX Hash (recorded for 00:00 UTC verification)</label>
-        <input id="txHashInput" type="text" placeholder="Auto-filled on wallet send or paste tx_hash" />
-      </div>
-    </div>
-
-    <!-- Lobby / Start Screen -->
-    <div id="lobbyCard" class="card" style="text-align:center;">
-      <h2 id="lobbyTitle" style="margin:4px 0 6px; font-size:18px;">Ready for 10 Questions?</h2>
-      <p id="lobbyDesc" style="margin:0 0 14px; font-size:13px; color:var(--muted);">
-        6s per question. Free-to-Play uses a separate question set from paid modes.
+      <p id="modeDesc" style="font-size:12px;color:var(--muted);margin:0 0 12px;">
+        10 practice questions (6s each). Separate question bank from Paid Pro Arena.
       </p>
-      <div class="btn-row" style="justify-content:center;">
-        <button id="startQuizBtn" type="button" class="btn-primary" style="padding:11px 24px; font-size:14px;">
-          Start Quiz
-        </button>
-      </div>
+      <button id="startBtn" class="btn btn-primary" onclick="startQuiz()">Play Free (10 Questions)</button>
+      <div class="note" id="dailyStatus">Loading today's questions…</div>
     </div>
 
-    <!-- Active Quiz Screen -->
-    <div id="quizCard" class="card hidden">
-      <span id="bankBadge" class="bank-badge">Free Practice Set</span>
-      <div class="quiz-meta">
-        <span id="progressText">Question 1 / 10</span>
-        <span id="scoreText">Score: 0</span>
-        <span id="timerText" class="timer">6s</span>
+    <!-- Game View -->
+    <div id="gameView" class="card hidden">
+      <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);">
+        <span id="qMeta">Q1 / 10</span>
+        <span id="scoreMeta" style="color:var(--accent);font-weight:800;">0 pts</span>
       </div>
-      <p id="questionText" class="question-text">Loading...</p>
-      <div id="optionsContainer" class="options"></div>
-      <div class="boost-bar">
+      <div class="bar-wrap"><div id="timeBar" class="bar"></div></div>
+      <div id="qCat" class="q-cat"></div>
+      <div id="qText" class="q-text"></div>
+      <div id="optsBox" class="opts"></div>
+      <div class="btn-row" style="margin-top:10px;justify-content:space-between;">
         <div class="btn-row">
-          <button id="hint5050Btn" type="button" class="btn-small">50/50 Hint</button>
-          <button id="hintSkipBtn" type="button" class="btn-small">Skip Question</button>
+          <button id="btn5050" class="btn-sm" onclick="use5050()">50/50 Hint</button>
+          <button id="btnSkip" class="btn-sm" onclick="useSkip()">Skip</button>
         </div>
-        <span id="runHintsLeft" style="font-size:11px; color:var(--warn);">Hints left: 0</span>
+        <span id="runHints" style="font-size:11px;color:var(--gold);">Hints: 0</span>
       </div>
     </div>
 
-    <!-- Results Screen -->
-    <div id="resultCard" class="card hidden" style="text-align:center;">
-      <h2 id="resultHeading" style="margin:4px 0 6px;">Round Complete!</h2>
-      <p id="finalScoreText" style="font-size:16px; color:var(--accent); font-weight:700; margin:6px 0;"></p>
-      <p id="resultModeText" style="font-size:12px; color:var(--muted); margin:0 0 6px;"></p>
-      <p id="saveStatusText" style="font-size:12px; color:var(--warn); margin:0 0 14px;"></p>
-      <button id="playAgainBtn" type="button" class="btn-primary" style="padding:10px 22px;">
-        Play Again
-      </button>
+    <!-- Result View -->
+    <div id="resultView" class="card hidden" style="text-align:center;">
+      <div id="resTitle" style="font-size:12px;color:var(--muted);">FINAL SCORE</div>
+      <div id="finalScore" style="font-size:36px;font-weight:900;color:var(--accent);margin:6px 0;">0 pts</div>
+      <div id="attemptLabel" style="font-size:12px;color:var(--muted);margin-bottom:12px;">Attempt #1</div>
+      <button id="reenterBtn" class="btn btn-primary" onclick="startQuiz()">Play Again</button>
+      <button class="btn btn-secondary" onclick="showLobby()">Lobby</button>
     </div>
 
-    <!-- Separate Endless Leaderboard -->
+    <!-- Leaderboard -->
     <div class="card">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-        <strong style="font-size:14px; color:var(--cyan);">Endless Survival Leaderboard (Top 5 Best Scores)</strong>
-        <button id="refreshEndlessLbBtn" type="button" class="btn-small">Refresh</button>
-      </div>
-      <div id="endlessLeaderboardList">
-        <div style="font-size:12px; color:var(--muted);">No Endless runs recorded yet.</div>
-      </div>
-    </div>
-
-    <div class="footer-links">
-      <a href="./support.html">Support</a>
-      <a href="./privacy.html">Privacy</a>
-      <a href="./terms.html">Terms</a>
+      <div class="lb-title" id="lbTitle">Top 5 Leaderboard — Payouts 00:00 UTC</div>
+      <div id="lbBox"></div>
     </div>
   </div>
 
   <script>
-    // ===== 0. Config (replace placeholders before deploying) =====
-    const SUPABASE_URL = "YOUR_SUPABASE_URL";
-    const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
-    const SUPABASE_TABLE = "scores";
-    const ENDLESS_LB_TABLE = "endless_leaderboard";
-
-    // Your MiniPay (Celo) fee destination & escrow payout address
+    // ===== Your Real Supabase Config =====
+    const SUPABASE_URL = "https://agalffntfwnnblvshtop.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_RpUQlEAN5d4YLgUnMbKkow_VWBQJf-k";
     const MINIPAY_FEE_ADDRESS = "0xYOUR_MINIPAY_FEE_ADDRESS";
-    const PRIZE_ESCROW_ADDRESS = "0xYOUR_PRIZE_ESCROW_ADDRESS";
 
-    const hasSupabaseConfig =
-      SUPABASE_URL.startsWith("https://") &&
-      !SUPABASE_URL.includes("YOUR_SUPABASE_URL") &&
-      SUPABASE_ANON_KEY.length > 20 &&
-      !SUPABASE_ANON_KEY.includes("YOUR_SUPABASE_ANON_KEY");
+    const sb = window.supabase
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+          auth: { persistSession: false, autoRefreshToken: false }
+        })
+      : null;
 
-    const supabaseClient =
-      hasSupabaseConfig && window.supabase
-        ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
-        : null;
+    // ===== Telegram Setup =====
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      const u = tg.initDataUnsafe && tg.initDataUnsafe.user;
+      if (u) {
+        document.getElementById("tgGreeting").textContent =
+          u.username ? `Hi, @${u.username}` : `Hi, ${u.first_name || "Player"}`;
+      }
+    }
 
-    // ===== 1. Question Banks =====
-    const FREE_QUESTIONS = [
-      { q: "What is the capital city of Kenya?", options: ["Mombasa", "Kisumu", "Nairobi", "Eldoret"], answer: 2 },
-      { q: "Which planet is known as the Red Planet?", options: ["Venus", "Jupiter", "Saturn", "Mars"], answer: 3 },
-      { q: "How many continents are there on Earth?", options: ["5", "6", "7", "8"], answer: 2 },
-      { q: "Which country is home to the Great Pyramid of Giza?", options: ["Morocco", "Egypt", "South Africa", "Nigeria"], answer: 1 },
-      { q: "What is the largest ocean on Earth?", options: ["Atlantic", "Indian", "Arctic", "Pacific"], answer: 3 },
-      { q: "Which gas do plants absorb during photosynthesis?", options: ["Oxygen", "Carbon dioxide", "Nitrogen", "Hydrogen"], answer: 1 },
-      { q: "How many players are on the pitch for one football team at kickoff?", options: ["9", "10", "11", "12"], answer: 2 },
-      { q: "Which instrument measures temperature?", options: ["Barometer", "Thermometer", "Compass", "Ruler"], answer: 1 },
-      { q: "What is the chemical symbol for Water?", options: ["O2", "CO2", "H2O", "NaCl"], answer: 2 },
-      { q: "In Telegram, which official bot manages Mini App bots?", options: ["@BotFather", "@Wallet", "@QuizMaster", "@Telegram"], answer: 0 }
-    ];
-
-    const PAID_QUESTIONS = [
-      { q: "Which blockchain powers Telegram's Mini App crypto ecosystem?", options: ["TON", "Solana", "Cardano", "Avalanche"], answer: 0 },
-      { q: "What is MiniPay's main advantage for everyday payments?", options: ["Needs desktop PC", "Stablecoins with very low fees", "Weekends only", "Mines BTC"], answer: 1 },
-      { q: "Which token is a USD-pegged stablecoin?", options: ["USDT", "DOGE", "ETH", "BTC"], answer: 0 },
-      { q: "What should you NEVER share on any website?", options: ["Username", "Public address", "Seed / recovery phrase", "Score"], answer: 2 },
-      { q: "What is the longest river in Africa?", options: ["Congo", "Zambezi", "Niger", "Nile"], answer: 3 },
-      { q: "Which Kenyan mountain is the highest?", options: ["Mt. Elgon", "Mt. Kenya", "Mt. Longonot", "Mt. Suswa"], answer: 1 },
-      { q: "What does RPC stand for in Web3 apps?", options: ["Remote Procedure Call", "Rapid Payment Coin", "Random Private Code", "Real-time Price Check"], answer: 0 },
-      { q: "Which file is GitHub Pages' default entry page?", options: ["app.js", "manifest.json", "index.html", "README.md"], answer: 2 },
-      { q: "What blocks duplicate tx_hash entries in Postgres?", options: ["Unique index on tx_hash", "Dark CSS", "Shorter timer", "Cache reset"], answer: 0 },
-      { q: "When are daily prize pools distributed in Claxy?", options: ["00:00 UTC", "12:00 PM local", "Every 5 minutes", "Never"], answer: 0 }
-    ];
-
-    const ENDLESS_QUESTIONS = [
-      ...PAID_QUESTIONS,
-      { q: "In sudden-death Endless mode, how many mistakes end a run?", options: ["0", "1", "2", "3"], answer: 1 },
-      { q: "Which Murang'a County dam is famous near Kangari?", options: ["Turkwel", "Ndakaini", "Masinga", "Kamburu"], answer: 1 },
-      { q: "What HTTP status usually indicates missing/bad auth credentials?", options: ["200", "204", "401", "304"], answer: 2 },
-      { q: "Which Postgres error code indicates an RLS policy violation?", options: ["23505", "42501", "22P02", "40001"], answer: 1 }
-    ];
-
-    // Weighted shares of the NET pool (after fee) for Top 5
-    const TOP5_SHARES = [0.35, 0.25, 0.17, 0.12, 0.11];
-
-    // ===== 2. App State =====
-    let uiMode = "free"; // "free" | "arena" | "endless"
-    let walletMode = "free"; // "free" | "ton" | "celo"
-    let wallet = null;
+    // ===== Wallet State =====
+    let playerWallet = localStorage.getItem("claxy_demo_wallet");
+    if (!playerWallet) {
+      playerWallet = "demo_" + Math.random().toString(36).slice(2, 8);
+      localStorage.setItem("claxy_demo_wallet", playerWallet);
+    }
+    let walletType = "demo"; // "demo" | "celo" | "ton"
     let tonConnectUI = null;
-    let playerName = "Guest";
-    let telegramId = null;
-    let hintBalance = 0;
+    let hintBalance = Number(localStorage.getItem("claxy_hints") || "0");
+    const isRealWallet = () => walletType === "celo" || walletType === "ton";
 
-    let runQuestions = [];
-    let currentIndex = 0;
-    let score = 0;
-    let timeLeft = 6;
-    let timerId = null;
-    let answered = false;
-    let used5050ThisQuestion = false;
-    let localEndlessBoard = JSON.parse(localStorage.getItem("claxy_endless_lb") || "[]");
-
-    const shortAddr = (addr) => (addr ? `${addr.slice(0, 6)}...${addr.slice(-4)}` : "");
-    const hasWalletConnected = () => Boolean(wallet && (walletMode === "ton" || walletMode === "celo"));
-
-    function updateHintUI() {
-      const connected = hasWalletConnected();
-      document.getElementById("hintInventory").textContent = connected
-        ? `Hints: ${hintBalance} • Wallet: ${walletMode.toUpperCase()} ${shortAddr(wallet)}`
-        : `Hints: ${hintBalance} • Connect TON or Celo/MiniPay to buy boosts`;
-
-      ["pack010", "pack025", "pack050", "pack100"].forEach((id) => {
-        document.getElementById(id).disabled = !connected;
+    function updateWalletUI() {
+      const pill = document.getElementById("walletPill");
+      if (walletType === "celo") {
+        pill.textContent = "MiniPay: " + playerWallet.slice(0, 6) + "…" + playerWallet.slice(-4);
+        pill.classList.add("connected");
+      } else if (walletType === "ton") {
+        pill.textContent = "TON: " + playerWallet.slice(0, 6) + "…" + playerWallet.slice(-4);
+        pill.classList.add("connected");
+      } else {
+        pill.textContent = "Demo: " + playerWallet.slice(0, 9);
+        pill.classList.remove("connected");
+      }
+      document.getElementById("hintPill").textContent = `Hints: ${hintBalance}`;
+      document.getElementById("runHints").textContent = `Hints: ${hintBalance}`;
+      ["pack1", "pack2", "pack3", "pack4"].forEach(id => {
+        document.getElementById(id).disabled = !isRealWallet();
       });
-      document.getElementById("boostMsg").textContent = connected
-        ? `Boost fees route to MiniPay: ${shortAddr(MINIPAY_FEE_ADDRESS)}`
-        : "Connect a wallet to unlock paid boost packs ($0.10–$1.00).";
+      document.getElementById("boostMsg").textContent = isRealWallet()
+        ? `Ready! Boost fees route to MiniPay.`
+        : "Connect TON or Celo/MiniPay to buy hints.";
+    }
 
-      document.getElementById("hint5050Btn").disabled
+    async function connectCelo() {
+      if (!window.ethereum) {
+        alert("No Celo/MiniPay wallet detected in this browser.");
+        return;
+      }
+      try {
+        const accts = await window.ethereum.request({ method: "eth_requestAccounts" });
+        if (accts && accts[0]) {
+          playerWallet = accts[0].toLowerCase();
+          walletType = "celo";
+          updateWalletUI();
+        }
+      } catch {}
+    }
+
+    (async function initWallets() {
+      if (window.ethereum && window.ethereum.isMiniPay) {
+        await connectCelo();
+      }
+      if (window.TON_CONNECT_UI) {
+        tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
+          manifestUrl: "https://owenmwangi24-ops.github.io/claxy-quiz-arena/tonconnect-manifest.json",
+          buttonRootId: "ton-connect"
+        });
+        tonConnectUI.onStatusChange((w) => {
+          if (w && w.account) {
+            playerWallet = w.account.address;
+            walletType = "ton";
+          } else if (walletType === "ton") {
+            walletType = "demo";
+            playerWallet = localStorage.getItem("claxy_demo_wallet");
+          }
+          updateWalletUI();
+        });
+      }
+      updateWalletUI();
+    })();
+
+    async function buyBoost(usd, qty) {
+      if (!isRealWallet()) {
+        alert("Connect TON or Celo/MiniPay first.");
+        return;
+      }
+      try {
+        if (walletType === "celo" && window.ethereum) {
+          if (MINIPAY_FEE_ADDRESS.includes("YOUR_")) {
+            alert("Set MINIPAY_FEE_ADDRESS in index.html first.");
+            return;
+          }
+          const weiHex = "0x" + BigInt(Math.round(usd * 1e14)).toString(16);
+          await window.ethereum.request({
+            method: "eth_sendTransaction",
+            params: [{ from: playerWallet, to: MINIPAY_FEE_ADDRESS, value: weiHex }]
+          });
+        } else if (walletType === "ton" && tonConnectUI) {
+          await tonConnectUI.sendTransaction({
+            validUntil: Math.floor(Date.now() / 1000) + 300,
+            messages: [{ address: playerWallet, amount: String(Math.round(usd * 1e8)) }]
+          });
+        }
+        hintBalance += qty;
+        localStorage.setItem("claxy_hints", String(hintBalance));
+        document.getElementById("boostMsg").textContent = `Added +${qty} hints ($${usd.toFixed(2)})!`;
+        updateWalletUI();
+      } catch {
+        document.getElementById("boostMsg").textContent = "Boost payment cancelled.";
+      }
+    }
+
+    // ===== Mode Config & Question Banks (10 Free / 10 Paid / Endless) =====
+    let mode = "free"; // "free" | "pro" | "endless"
+    let ROOM_DATE = "2026-12-29";
+    let FREE_BANK = [
+      { q: "Which ocean borders East Africa?", a: ["Atlantic", "Arctic", "Indian", "Southern"], c: 2, category: "Geography" },
+      { q: "What is the chemical symbol for gold?", a: ["Ag", "Au", "Fe", "Go"], c: 1, category: "Science" },
+      { q: "How many bits are in one byte?", a: ["4", "8", "16", "32"], c: 1, category: "Tech" },
+      { q: "Which planet is closest to the Sun?", a: ["Venus", "Mars", "Mercury", "Jupiter"], c: 2, category: "Science" },
+      { q: "What is the capital city of Kenya?", a: ["Mombasa", "Kisumu", "Nairobi", "Eldoret"], c: 2, category: "Geography" },
+      { q: "How many continents are there on Earth?", a: ["5", "6", "7", "8"], c: 2, category: "Geography" },
+      { q: "What is the chemical symbol for water?", a: ["O2", "CO2", "H2O", "NaCl"], c: 2, category: "Science" },
+      { q: "How many players start on the pitch for one football team?", a: ["9", "10", "11", "12"], c: 2, category: "Sports" },
+      { q: "Which gas do plants absorb during photosynthesis?", a: ["Oxygen", "Carbon dioxide", "Nitrogen", "Hydrogen"], c: 1, category: "Science" },
+      { q: "Which instrument measures temperature?", a: ["Barometer", "Thermometer", "Compass", "Ruler"], c: 1, category: "Science" }
+    ];
+    let PAID_BANK = [
+      { q: "Which network powers MiniPay native stablecoins?", a: ["Celo", "Solana", "Cardano", "Litecoin"], c: 0, category: "Crypto" },
+      { q: "Which blockchain powers Telegram Mini App wallets?", a: ["TON", "EOS", "XRP", "NEO"], c: 0, category: "Web3" },
+      { q: "Which of these is a USD-pegged stablecoin?", a: ["USDT", "DOGE", "ETH", "BTC"], c: 0, category: "Crypto" },
+      { q: "What should you NEVER share on any website?", a: ["Username", "Public address", "Seed phrase", "High score"], c: 2, category: "Security" },
+      { q: "Which Kenyan mountain is the highest?", a: ["Mt. Elgon", "Mt. Kenya", "Mt. Longonot", "Mt. Suswa"], c: 1, category: "Geography" },
+      { q: "What is the longest river in Africa?", a: ["Congo", "Zambezi", "Niger", "Nile"], c: 3, category: "Geography" },
+      { q: "What does RPC stand for in Web3?", a: ["Remote Procedure Call", "Rapid Pay Coin", "Random Private Code", "Real Price Check"], c: 0, category: "Tech" },
+      { q: "In Postgres, which error means RLS blocked an insert?", a: ["23505", "42501", "401", "404"], c: 1, category: "Backend" },
+      { q: "What prevents reusing the same tx_hash twice?", a: ["Unique index", "Dark mode", "Short timer", "Local cache"], c: 0, category: "Security" },
+      { q: "When are Claxy daily prize pools distributed?", a: ["00:00 UTC", "Noon EAT", "Every hour", "Mondays"], c: 0, category: "Rules" }
+    ];
+
+    function roomKeyForMode() {
+      return mode === "endless" ? `${ROOM_DATE}_endless` : mode === "pro" ? ROOM_DATE : `${ROOM_DATE}_free`;
+    }
+    function entryFeeForMode() { return mode === "endless" ? 0.50 : mode === "pro" ? 0.10 : 0; }
+    function feeRateForMode() { return mode === "endless" ? 0.05 : mode === "pro" ? 0.15 : 0; }
+    function qTimeMs() { return mode === "endless" ? 5000 : 6000; }
+
+    function setMode(next) {
+      mode = next;
+      tabFree.classList.toggle("active", mode === "free");
+      tabPro.classList.toggle("active", mode === "pro");
+      tabEndless.classList.toggle("active", mode === "endless");
+
+      const entry = entryFeeForMode();
+      const feePct = Math.round(feeRateForMode() * 100);
+      entryVal.textContent = `$${entry.toFixed(2)}`;
+      poolLbl.textContent = `Net Pool (${100 - feePct}%)`;
+      feeLbl.textContent = `Fee (${feePct}%)`;
+
+      if (mode === "free") {
+        modeDesc.textContent = "10 practice questions (6s each). Separate question bank from Paid Pro Arena.";
+        startBtn.className = "btn btn-primary";
+        startBtn.textContent = "Play Free (10 Questions)";
+        lbTitle.textContent = "Free Practice — Top 5";
+      } else if (mode === "pro") {
+        modeDesc.textContent = "10 paid questions (6s each). Net pool (minus 15% fee) splits to Top 5 at 00:00 UTC.";
+        startBtn.className = "btn btn-primary";
+        startBtn.textContent = "Enter Pro Arena ($0.10 Demo)";
+        lbTitle.textContent = `Pro Arena (${ROOM_DATE}) — Top 5`;
+      } else {
+        modeDesc.textContent = "Endless Survival (5s each). 1 wrong answer ends the run! Re-enter ($0.50) to beat your best score. 5% fee.";
+        startBtn.className = "btn btn-cyan";
+        startBtn.textContent = "Enter Endless ($0.50 Demo)";
+        lbTitle.textContent = `Endless Survival (${ROOM_DATE}) — Top 5`;
+      }
+      refreshPoolAndLB();
+    }
+
+    // ===== Supabase quiz_runs Storage (Matches Your Exact Schema) =====
+    function localKey() { return `claxy_runs_${roomKeyForMode()}`; }
+    function getLocalRuns() {
+      try { return JSON.parse(localStorage.getItem(localKey()) || "[]"); } catch { return []; }
+    }
+    function saveLocalRun(row) {
+      const runs = getLocalRuns();
+      runs.push(row);
+      localStorage.setItem(localKey(), JSON.stringify(runs));
+    }
+
+    async function fetchRuns() {
+      const rk = roomKeyForMode();
+      if (!sb) return getLocalRuns();
+      try {
+        const { data, error } = await sb
+          .from("quiz_runs")
+          .select("wallet,attempt_no,score")
+          .eq("room_date", rk);
+        if (error) throw error;
+        return data || [];
+      } catch {
+        return getLocalRuns();
+      }
+    }
+
+    async function submitRun(f
