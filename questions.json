@@ -1,61 +1,61 @@
 {
-  "date": "2026-12-28",
-  "room": "Daily Room \u2014 2026-12-28",
+  "date": "2026-12-29",
+  "room": "Daily Room \u2014 2026-12-29",
   "questions": [
     {
-      "q": "Which artist painted the ceiling of the Sistine Chapel?",
+      "q": "Which planet is known as the Red Planet?",
       "a": [
-        "Leonardo da Vinci",
-        "Michelangelo",
-        "Raphael",
-        "Donatello"
+        "Venus",
+        "Mars",
+        "Jupiter",
+        "Saturn"
       ],
       "c": 1,
-      "category": "General Knowledge"
-    },
-    {
-      "q": "What is the primary gas found in the atmosphere of Mars?",
-      "a": [
-        "Oxygen",
-        "Nitrogen",
-        "Carbon Dioxide",
-        "Hydrogen"
-      ],
-      "c": 2,
       "category": "Science"
     },
     {
-      "q": "Which African country is known as the Rainbow Nation?",
+      "q": "What is the capital city of Australia?",
       "a": [
-        "Kenya",
-        "Nigeria",
-        "South Africa",
-        "Ghana"
+        "Sydney",
+        "Melbourne",
+        "Canberra",
+        "Perth"
       ],
       "c": 2,
       "category": "Geography"
     },
     {
-      "q": "Which club has won the most UEFA Champions League titles?",
+      "q": "Which player has won the most Ballon d'Or awards?",
       "a": [
-        "AC Milan",
-        "Barcelona",
-        "Bayern Munich",
-        "Real Madrid"
+        "Cristiano Ronaldo",
+        "Lionel Messi",
+        "Pel\u00e9",
+        "Diego Maradona"
       ],
-      "c": 3,
+      "c": 1,
       "category": "Football"
     },
     {
-      "q": "What does the 'S' stand for in the programming language SQL?",
+      "q": "What does CPU stand for in computer science?",
       "a": [
-        "Structured",
-        "Simple",
-        "System",
-        "Sequential"
+        "Central Processing Unit",
+        "Computer Personal Unit",
+        "Central Program Utility",
+        "Central Processor User"
       ],
       "c": 0,
       "category": "Tech"
+    },
+    {
+      "q": "How many players are on the field for one team in a standard soccer match?",
+      "a": [
+        "9",
+        "10",
+        "11",
+        "12"
+      ],
+      "c": 2,
+      "category": "General Knowledge"
     }
   ]
 }
