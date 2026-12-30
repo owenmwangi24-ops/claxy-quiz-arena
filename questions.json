@@ -1,61 +1,61 @@
 {
-  "date": "2026-12-29",
-  "room": "Daily Room \u2014 2026-12-29",
+  "date": "2026-12-30",
+  "room": "Daily Room \u2014 2026-12-30",
   "questions": [
     {
-      "q": "Which planet is known as the Red Planet?",
+      "q": "Which novel begins with the famous line 'Call me Ishmael'?",
       "a": [
-        "Venus",
-        "Mars",
-        "Jupiter",
-        "Saturn"
+        "Moby-Dick",
+        "Great Expectations",
+        "War and Peace",
+        "The Odyssey"
       ],
-      "c": 1,
+      "c": 0,
+      "category": "General Knowledge"
+    },
+    {
+      "q": "What is the powerhouse organelle of human cells?",
+      "a": [
+        "Nucleus",
+        "Ribosome",
+        "Mitochondria",
+        "Golgi apparatus"
+      ],
+      "c": 2,
       "category": "Science"
     },
     {
-      "q": "What is the capital city of Australia?",
+      "q": "Through which South American country does the equator not pass?",
       "a": [
-        "Sydney",
-        "Melbourne",
-        "Canberra",
-        "Perth"
+        "Ecuador",
+        "Colombia",
+        "Brazil",
+        "Argentina"
       ],
-      "c": 2,
+      "c": 3,
       "category": "Geography"
     },
     {
-      "q": "Which player has won the most Ballon d'Or awards?",
+      "q": "Which nation hosted the 2010 FIFA World Cup?",
       "a": [
-        "Cristiano Ronaldo",
-        "Lionel Messi",
-        "Pel\u00e9",
-        "Diego Maradona"
+        "Brazil",
+        "South Africa",
+        "Germany",
+        "Qatar"
       ],
       "c": 1,
       "category": "Football"
     },
     {
-      "q": "What does CPU stand for in computer science?",
+      "q": "What does the 'P' stand for in the abbreviation HTTP?",
       "a": [
-        "Central Processing Unit",
-        "Computer Personal Unit",
-        "Central Program Utility",
-        "Central Processor User"
-      ],
-      "c": 0,
-      "category": "Tech"
-    },
-    {
-      "q": "How many players are on the field for one team in a standard soccer match?",
-      "a": [
-        "9",
-        "10",
-        "11",
-        "12"
+        "Program",
+        "Packet",
+        "Protocol",
+        "Port"
       ],
       "c": 2,
-      "category": "General Knowledge"
+      "category": "Tech"
     }
   ]
 }
