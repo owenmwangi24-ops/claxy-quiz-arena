@@ -1,58 +1,58 @@
 {
-  "date": "2026-12-30",
-  "room": "Daily Room \u2014 2026-12-30",
+  "date": "2026-12-31",
+  "room": "Daily Room \u2014 2026-12-31",
   "questions": [
     {
-      "q": "Which novel begins with the famous line 'Call me Ishmael'?",
+      "q": "Which novel was written by Jane Austen?",
       "a": [
-        "Moby-Dick",
-        "Great Expectations",
-        "War and Peace",
-        "The Odyssey"
+        "Pride and Prejudice",
+        "Jane Eyre",
+        "Wuthering Heights",
+        "Great Expectations"
       ],
       "c": 0,
       "category": "General Knowledge"
     },
     {
-      "q": "What is the powerhouse organelle of human cells?",
+      "q": "What is the hardest natural substance on Earth?",
       "a": [
-        "Nucleus",
-        "Ribosome",
-        "Mitochondria",
-        "Golgi apparatus"
+        "Gold",
+        "Iron",
+        "Diamond",
+        "Quartz"
       ],
       "c": 2,
       "category": "Science"
     },
     {
-      "q": "Through which South American country does the equator not pass?",
+      "q": "Which waterfall is the tallest in the world?",
       "a": [
-        "Ecuador",
-        "Colombia",
-        "Brazil",
-        "Argentina"
+        "Niagara Falls",
+        "Victoria Falls",
+        "Angel Falls",
+        "Iguazu Falls"
       ],
-      "c": 3,
+      "c": 2,
       "category": "Geography"
     },
     {
-      "q": "Which nation hosted the 2010 FIFA World Cup?",
+      "q": "Who holds the record for the most goals in a single calendar year?",
       "a": [
-        "Brazil",
-        "South Africa",
-        "Germany",
-        "Qatar"
+        "Cristiano Ronaldo",
+        "Lionel Messi",
+        "Pele",
+        "Robert Lewandowski"
       ],
       "c": 1,
       "category": "Football"
     },
     {
-      "q": "What does the 'P' stand for in the abbreviation HTTP?",
+      "q": "Which company originally developed the Android operating system?",
       "a": [
-        "Program",
-        "Packet",
-        "Protocol",
-        "Port"
+        "Apple",
+        "Microsoft",
+        "Android Inc.",
+        "BlackBerry"
       ],
       "c": 2,
       "category": "Tech"
