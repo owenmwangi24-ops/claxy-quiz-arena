@@ -1,60 +1,60 @@
 {
-  "date": "2026-12-31",
-  "room": "Daily Room \u2014 2026-12-31",
+  "date": "2027-01-01",
+  "room": "Daily Room \u2014 2027-01-01",
   "questions": [
     {
-      "q": "Which novel was written by Jane Austen?",
+      "q": "Which ocean is the largest by total surface area?",
       "a": [
-        "Pride and Prejudice",
-        "Jane Eyre",
-        "Wuthering Heights",
-        "Great Expectations"
-      ],
-      "c": 0,
-      "category": "General Knowledge"
-    },
-    {
-      "q": "What is the hardest natural substance on Earth?",
-      "a": [
-        "Gold",
-        "Iron",
-        "Diamond",
-        "Quartz"
-      ],
-      "c": 2,
-      "category": "Science"
-    },
-    {
-      "q": "Which waterfall is the tallest in the world?",
-      "a": [
-        "Niagara Falls",
-        "Victoria Falls",
-        "Angel Falls",
-        "Iguazu Falls"
+        "Atlantic Ocean",
+        "Indian Ocean",
+        "Pacific Ocean",
+        "Arctic Ocean"
       ],
       "c": 2,
       "category": "Geography"
     },
     {
-      "q": "Who holds the record for the most goals in a single calendar year?",
+      "q": "What is the atomic number of the element carbon?",
       "a": [
-        "Cristiano Ronaldo",
-        "Lionel Messi",
-        "Pele",
-        "Robert Lewandowski"
+        "6",
+        "8",
+        "12",
+        "14"
+      ],
+      "c": 0,
+      "category": "Science"
+    },
+    {
+      "q": "Who wrote the famous play Romeo and Juliet?",
+      "a": [
+        "Charles Dickens",
+        "William Shakespeare",
+        "Mark Twain",
+        "Jane Austen"
       ],
       "c": 1,
+      "category": "General Knowledge"
+    },
+    {
+      "q": "Which country won the very first FIFA World Cup in 1930?",
+      "a": [
+        "Brazil",
+        "Italy",
+        "Argentina",
+        "Uruguay"
+      ],
+      "c": 3,
       "category": "Football"
     },
     {
-      "q": "Which company originally developed the Android operating system?",
+      "q": "What does the abbreviation 'HTML' stand for in web development?",
       "a": [
-        "Apple",
-        "Microsoft",
-        "Android Inc.",
-        "BlackBerry"
+        "HyperText Markup Language",
+        "High Tech Modern Language",
+        "Hyperlink Transfer Machine Language",
+        "Home Tool Multi Language"
       ],
-      "c": 2,
+      "c": 0,
       "category": "Tech"
     }
   ]
