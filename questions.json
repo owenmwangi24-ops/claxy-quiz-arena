@@ -1,60 +1,60 @@
 {
-  "date": "2027-01-01",
-  "room": "Daily Room \u2014 2027-01-01",
+  "date": "2027-01-02",
+  "room": "Daily Room \u2014 2027-01-02",
   "questions": [
     {
-      "q": "Which ocean is the largest by total surface area?",
+      "q": "Which painter cut off a portion of his own left ear in 1888?",
       "a": [
-        "Atlantic Ocean",
-        "Indian Ocean",
-        "Pacific Ocean",
-        "Arctic Ocean"
-      ],
-      "c": 2,
-      "category": "Geography"
-    },
-    {
-      "q": "What is the atomic number of the element carbon?",
-      "a": [
-        "6",
-        "8",
-        "12",
-        "14"
-      ],
-      "c": 0,
-      "category": "Science"
-    },
-    {
-      "q": "Who wrote the famous play Romeo and Juliet?",
-      "a": [
-        "Charles Dickens",
-        "William Shakespeare",
-        "Mark Twain",
-        "Jane Austen"
+        "Claude Monet",
+        "Vincent van Gogh",
+        "Pablo Picasso",
+        "Salvador Dali"
       ],
       "c": 1,
       "category": "General Knowledge"
     },
     {
-      "q": "Which country won the very first FIFA World Cup in 1930?",
+      "q": "What is the primary active ingredient in the poison ivy plant that causes skin irritation?",
       "a": [
-        "Brazil",
-        "Italy",
-        "Argentina",
-        "Uruguay"
+        "Capsaicin",
+        "Urushiol",
+        "Ricin",
+        "Nikethamide"
       ],
-      "c": 3,
+      "c": 1,
+      "category": "Science"
+    },
+    {
+      "q": "Which African country is entirely landlocked by South Africa?",
+      "a": [
+        "Botswana",
+        "Eswatini",
+        "Lesotho",
+        "Zambia"
+      ],
+      "c": 2,
+      "category": "Geography"
+    },
+    {
+      "q": "Which football manager led Leicester City to a historic Premier League title in 2016?",
+      "a": [
+        "Jose Mourinho",
+        "Claudio Ranieri",
+        "Brendan Rodgers",
+        "Rafael Benitez"
+      ],
+      "c": 1,
       "category": "Football"
     },
     {
-      "q": "What does the abbreviation 'HTML' stand for in web development?",
+      "q": "Which company originally created the JavaScript programming language?",
       "a": [
-        "HyperText Markup Language",
-        "High Tech Modern Language",
-        "Hyperlink Transfer Machine Language",
-        "Home Tool Multi Language"
+        "Microsoft",
+        "Sun Microsystems",
+        "Netscape",
+        "Apple"
       ],
-      "c": 0,
+      "c": 2,
       "category": "Tech"
     }
   ]
